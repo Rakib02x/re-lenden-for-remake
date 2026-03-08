@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>লেনদেন প্রবাসী — আর এস ডিজিটাল পার্সোনাল ডাটা সার্ভার</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+  
+  
+  <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0f172a">
+
+<link rel="icon" href="https://res.cloudinary.com/rakib02/image/upload/v1765226290/logo_xb1jym.png">
+  
+
+</head>
+<body>
+
+<div id="login-modal" class="modal">
+    <div class="modal-content card" style="max-width: 350px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="https://res.cloudinary.com/rakib02/image/upload/v1765226290/logo_xb1jym.png" alt="Logo" style="height: 60px; margin-bottom: 10px;">
+            <div class="title">লগইন</div>
+            <div class="muted" style="font-size: 14px;">আপনার একাউন্টের তথ্য দিন।
+            </div>
+        </div>
+
+        <label for="usernameInput">ইউজারনেম</label>
+        <input id="usernameInput" type="text" placeholder="Username/Email/Phone" />
+        <div style="height:10px"></div>
+        <label for="passwordInput">পাসওয়ার্ড</label>
+        <input id="passwordInput" type="password" placeholder="Password" />
+        
+        <div id="loginMsg" class="muted" style="margin-top:10px; text-align:center;"></div>
+        
+        <div style="height:14px"></div>
+        <button id="loginBtn" class="btn2" style="width: 100%;">লগইন</button>
+    </div>
+</div>
+
+<div id="reauth-modal" class="modal hidden">
+    <div class="modal-content card" style="max-width: 350px;">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div id="reauth-image-container">
+                </div>
+            <div class="title" id="reauth-username"></div>
+            <div class="muted" style="font-size: 14px; color: var(--danger);">নিরাপত্তার জন্য পাসওয়ার্ড দিন</div>
+        </div>
+
+        <label for="reauthPasswordInput">পাসওয়ার্ড</label>
+        <input id="reauthPasswordInput" type="password" placeholder="পাসওয়ার্ড" />
+        
+        <div id="reauthMsg" class="muted" style="margin-top:10px; text-align:center;"></div>
+        
+        <div style="height:14px"></div>
+        <button id="reauthBtn" class="btn primary" style="width: 100%;">সাবমিট</button>
+    </div>
+</div>
+
+<div class="titlebar">
+    <div class="logo-container">
+        <img src="https://res.cloudinary.com/rakib02/image/upload/v1765226289/widthlogo_wovjec.png">
+    </div>
+
+    <div id="profile-area" class="profile-icon-wrapper" style="cursor: pointer;">
+        <span id="profile-icon-placeholder" class="material-icons">chat</span>
+        </div>
+</div>
+
+<div id="profile-dropdown" class="settings-panel hidden" style="right: 14px; top: 68px;">
+    <div id="profile-info" style="text-align: center;">
+        <div id="profile-image">
+            <img id="profile-img-element" src="" alt="Profile Picture">
+        </div>
+        <div id="profile-name" style="font-weight: 700; font-size: 16px; margin-top: 8px;"></div>
+        <div id="profile-username-display" class="muted" style="font-size: 13px; margin-top: 4px;"></div>
+    </div>
+    <div style="height:10px; margin-top: 10px; border-top: 1px solid var(--border);"></div>
+    <button id="logoutBtn" class="btn danger" style="width: 100%; justify-content: center;">লগ আউট</button>
+</div>
+  
+<div id="main-app" class="hidden">
+
+  <div class="container">
+
+
+    <section id="section-profile" class="grid cols-2">
+
+
+      <div class="profile-container">
+        
+
+        <div class="balance-section">
+            <h4>Total Balance</h4>
+            <div  class="balance-amount">
+                <span  class="currency">TK</span> 
+                <span id="totalBalance">000.00</span>
+            </div>
+        </div>
+        
+
+        <div class="menu-bar">
+            <div id="addbalance" class="menu-item">
+                <div class="menu-icon-wrapper">
+                    <span class="material-icons menu-icon">add_circle</span>
+                </div>
+                <span class="menu-label">বিটুবি যোগ</span>
+            </div>
+
+            <div class="menu-item">
+                <div class="menu-icon-wrapper">
+                    <span id="btnAllTxns" class="material-icons menu-icon">receipt</span>
+                </div>
+                <span class="menu-label">রিসিপ গ্রহস</span>
+            </div>
+
+            <div class="menu-item">
+                <div class="menu-icon-wrapper">
+                    <span id="sim" class="material-icons menu-icon">sim_card</span>
+                </div>
+                <span class="menu-label">সিম কার্ড</span>
+            </div>
+
+            <div class="menu-item">
+                <div class="menu-icon-wrapper">
+                    <span id="btnSettings" class="material-icons menu-icon">settings</span>
+                </div>
+                <span class="menu-label">সেটিংস</span>
+            </div>
+        </div>
+      
+
+      
+    </section>
+
+    <section id="section-dashboard" style="margin-top: 15px;">
+
+      
+
+
+
+      <div class="card2">
+
+
+      <div style="height:1.5px; background-color: var(--border); margin-top: 20px;"></div>
+      <div style="height:30px"></div>
+
+        <div class="title">ড্যাশবোর্ড</div>
+        
+        <div style="height:10px"></div>
+        
+        <div class="grid cols-2" style="grid-template-columns: 1fr 1fr; gap:10px;">
+
+           <div class="db-card">
+              <div class="db-title">আজকের লেনদেন</div>
+              <div class="db-value mono" id="today-txns-amount">0 ৳</div>
+              <div class="db-caption" id="today-txns-count">0 টি | তারিখ: -</div> 
+            </div>
+
+            <div class="db-card">
+              <div class="db-title">গতকাল লেনদেন</div>
+              <div class="db-value mono" id="yesterday-txns-amount">0 ৳</div>
+              <div class="db-caption" id="yesterday-txns-count">0 টি | তারিখ: - </div> 
+            </div>
+
+            <div class="db-card">
+              <div class="db-title">গত ১৫ দিনের লেনদেন</div>
+              <div class="db-value mono" id="last15-txns-amount">0 ৳</div>
+              <div class="db-caption" id="last15-txns-count">0 টি | তারিখ: -</div>
+            </div>
+
+            <div class="db-card">
+              <div class="db-title">এই মাসের লেনদেন</div>
+              <div class="db-value mono" id="monthly-txns-amount">0 ৳</div>
+              <div class="db-caption" id="monthly-txns-count">0 টি | তারিখ: -</div>
+            </div>
+
+            <div style="display:none;">
+              <span id="yesterday-date"></span>
+              <span id="last15-date-range"></span>
+              <span id="monthly-date-range"></span>
+           </div>
+          
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="grid" style="gap:10px;">
+          <div class="dashboard-item card" style="padding:10px;">
+            <div class="row between">
+              <div class="muted">মোট ক্যাশ যোগ</div>
+              <button id="addCashInBtn" class="btn primary" style="padding: 6px 10px;">ক্যাশ যোগ</button>
+            </div>
+            <div id="cashin-amount-container" style="cursor:pointer;" data-section="cashin-history">
+                <div id="cashin-amount" class="balance mono" style="font-size:24px;">0 ৳</div>
+            </div>
+            <div id="cashin-note" class="muted" style="font-size:12px;"><span id="cashin-date-range"></span></div>
+          </div>
+
+          <div class="dashboard-item card" style="padding:10px;">
+            <div class="row between">
+              <div class="muted">মোট খরচ</div>
+              <button id="addCashOutBtn" class="btn danger" style="padding: 6px 10px;">খরচ যোগ</button>
+            </div>
+            <div id="cashout-amount-container" style="cursor:pointer;" data-section="cashout-history">
+                <div id="cashout-amount" class="balance mono" style="font-size:24px;">0 ৳</div>
+            </div>
+            <div id="cashout-note" class="muted" style="font-size:12px;"><span id="cashout-date-range"></span></div>
+          </div>
+
+          <div class="dashboard-item card final-account" style="padding:16px; background: #1c363d; border-color: #3b7c87; color: #b2f1ff;">
+            <div class="muted" style="color:#b2f1ff;">ফাইনাল হিসেব</div>
+            <div id="final-account-result" class="balance mono" style="font-size:30px; color: #fff;">0 ৳</div>
+            <div id="final-account-breakdown" class="muted" style="font-size:14px; margin-top: 5px; color: #a4e1eb;">(যোগ - লেনদেন - খরচ)</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+    
+    <section id="section-accounts" style="margin-top: 15px;" class="card">
+      <div class="row between" style="margin-bottom: 10px;" >
+        <div class="title">একাউন্ট সমূহ</div>
+        <span class="badge" id="accountCount">0 একাউন্ট</span>
+      </div>
+      <div class="list" id="accountsList"></div>
+
+      <div style="height:10px"></div>
+
+        
+
+    </section>
+
+    
+
+    <section id="section-send" class="cardnoneed hidden">
+      <div class="title">টাকা পাঠান</div>
+      <div style="margin-top:10px">
+        <label>কিসে পাঠাবেন</label>
+        
+        <div class="row" id="serviceSelection" style="gap:15px; margin-top:6px;">
+            <label class="service-option"><input type="radio" name="sendService" value="বিকাশ" checked> বিকাশ</label>
+            <label class="service-option"><input type="radio" name="sendService" value="রিচার্জ"> রিচার্জ</label>
+        </div>
+
+      </div>
+
+
+      <div style="margin-top:15px">
+          <label>ব্রাঞ্চ সিলেক্ট করুন</label>
+          
+          <div class="row" id="branchSelection" style="margin-top: 8px;">
+              <button id="branchJohor" class="btn primary branch-rate-btn" data-branch="bdt" data-rate="0">Johor- 0.00৳</button>
+              <button id="branchPerak" class="btn ghost branch-rate-btn" data-branch="perak_bdt" data-rate="0">Perak- 0.00৳</button>
+          </div>
+      </div>
+
+
+      <div class="grid" style="margin-top:20px">
+        <div>
+          <label id="targetNumberLabel">বিকাশ নাম্বার দিন</label>
+          <input id="targetNumber" placeholder="01XXXXXXXXX" inputmode="numeric" pattern="[0-9]*" />
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="between">
+        <div class="subtitle"></div>
+        <button id="addRowBtn" class="btn">+ আরেকটি একাউন্ট</button>
+      </div>
+      <div style="height:6px"></div>
+
+      <div id="sendRows" class="list"></div>
+
+      <div style="height:10px"></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr; gap:10px">
+        <div>
+          <label>সার্ভিস চার্জ</label>
+          <input id="serviceCharge" class="mono" readonly value="0" />
+          <div class="muted" style="font-size:12px"></div>
+        </div>
+        <div>
+          <label>চার্জ ছাড়া এমাউন্ট</label>
+          <input id="totalAmount" class="mono" readonly value="0" />
+        </div>
+      </div>
+
+      <div style="height:14px"></div>
+      <div>
+        <label>ডিসপ্লে</label>
+        <div id="displayBox" class="copy-area mono"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="copyDisplayBtn" class="btn">কপি</button>
+          <button id="sendNowBtn" class="btn primary">পাঠান</button>
+          <button id="backHomeBtn" class="btn ghost">পেছনে যান</button>
+        </div>
+        <div id="sendMsg" class="muted" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <section id="section-transactions" class="card2 hidden">
+      <div class="row between">
+        <div class="title">ট্রানজেকশন (প্রতি একাউন্ট)</div>
+        <span class="badge" id="txnCount">0</span>
+      </div>
+
+      <div class="toolbar" style="margin-top:10px">
+        <div>
+          <label>শুরুর তারিখ</label>
+          <input type="date" id="dateFrom" />
+        </div>
+        <div>
+          <label>শেষ তারিখ</label>
+          <input type="date" id="dateTo" />
+        </div>
+        <div>
+          <label>শর্ট/সার্চ</label>
+          <input id="searchBox" placeholder="নাম্বার/একাউন্ট/এমাউন্ট" />
+        </div>
+        <div style="display:flex; align-items:flex-end">
+          <button id="applyFilterBtn" class="btn">ফিল্টার</button>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+      <div style="overflow:auto">
+        <table class="table" id="txnTable">
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>একাউন্ট</th>
+              <th>নম্বর</th>
+              <th>এমাউন্ট</th>
+              <th>চার্জ</th>
+              <th>মোট কাটা</th>
+              <th>আগের ব্যালেন্স</th>
+              <th>এখন ব্যালেন্স</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="row between">
+        <div class="subtitle">সংক্ষিপ্ত হিসাব</div>
+        <div id="summary" class="badge">মোট: 0 টি | টাকা: 0 | চার্জ: 0</div>
+      </div>
+    </section>
+
+    <section id="section-alltransactions" class="card hidden">
+      <div class="row between">
+        <div class="title">সমস্ত লেনদেন ডিটেলস</div>
+        <span class="badge" id="allTxnCount">0</span>
+      </div>
+
+      <div class="toolbar" style="margin-top:10px">
+        <div>
+          <label>শুরুর তারিখ</label>
+          <input type="date" id="allDateFrom" />
+        </div>
+        <div>
+          <label>শেষ তারিখ</label>
+          <input type="date" id="allDateTo" />
+        </div>
+        <div>
+          <label>ব্রাঞ্চ ফিল্টার</label> <select id="branchFilter">
+            <option value="">-- সব ব্রাঞ্চ --</option>
+            <option value="Johor">Johor</option>
+            <option value="Perak">Perak</option>
+          </select>
+        </div>
+        <div>
+          <label>সার্চ</label>
+          <input id="allSearchBox" placeholder="নাম্বার/এমাউন্ট/বর্ণনা" />
+        </div>
+        <div style="display:flex; align-items:flex-end">
+          <button id="applyAllFilterBtn" class="btn">ফিল্টার</button>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+      <div style="overflow:auto">
+        <table class="table" id="allTxnTable">
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>ব্রাঞ্চ</th> <th>নম্বর</th>
+              <th>ডেডাকটেড BDT</th>
+              <th>রেট (৳)</th>
+              <th>চার্জ RM</th>
+              <th>মোট RM</th>
+              <th>ডিসপ্ল</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div style="height:10px"></div>
+      <div class="row between">
+        <div class="subtitle">সংক্ষিপ্ত হিসাব (ফিল্টারকৃত)</div>
+        <div id="allSummary" class="badge" style="white-space: pre-wrap;">মোট: 0 টি | ডেডাকটেড BDT: 0 ৳ | চার্জ RM: 0.00 | মোট RM: 0.00</div>
+      </div>
+    </section>
+
+    <section id="section-cashin-history" class="card hidden">
+      <div class="row between" style="margin-bottom: 10px;">
+        <div class="title">মোট ক্যাশ যোগের ইতিহাস</div>
+        <button id="backToDashboardCashIn" class="btn ghost">ড্যাশবোর্ডে ফিরে যান</button>
+      </div>
+      <div style="overflow:auto">
+        <table class="table" id="cashInTable">
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>এমাউন্ট</th>
+              <th>নোট</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="section-cashout-history" class="card hidden">
+      <div class="row between" style="margin-bottom: 10px;">
+        <div class="title">মোট খরচের ইতিহাস</div>
+        <button id="backToDashboardCashOut" class="btn ghost">ড্যাশবোর্ডে ফিরে যান</button>
+      </div>
+      <div style="overflow:auto">
+        <table class="table" id="cashOutTable">
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>এমাউন্ট</th>
+              <th>নোট</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="settingsPanel" class="settings-panel hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="font-weight:700">সেটিংস</div>
+      <button id="closeSettings" class="btn ghost">আপ</button>
+    </div>
+    <div style="height:8px"></div>
+    <div>
+      <label>থিম</label>
+      <div class="row">
+        <button id="themeDefault" class="btn">ডার্ক</button>
+        <button id="themeLight" class="btn">লাইট</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav">
+      <button data-tab="home" class="nbtn active" id="navHome">
+          <span class="nav-icon material-symbols-outlined">home</span> 
+          <span class="nav-text">হোম</span>
+      </button>
+      <button data-tab="send" class="nbtn" id="navSend">
+          <span class="nav-icon material-symbols-outlined">send</span>
+          <span class="nav-text">টাকা পাঠান</span>
+      </button>
+      <button data-tab="txns" class="nbtn" id="navTxns">
+          <span class="nav-icon material-symbols-outlined">receipt_long</span> 
+          <span class="nav-text">ট্রানজেকশন</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="cashInModal" class="modal hidden">
+    <div class="modal-content card">
+      <div class="title">ক্যাশ যোগ করুন</div>
+      <div style="height:10px"></div>
+      <label for="cashInAmount">এমাউন্ট (৳)</label>
+      <input id="cashInAmount" type="number" placeholder="0" />
+      <div style="height:10px"></div>
+      <label for="cashInDate">তারিখ (dd/mm/yyyy)</label>
+      <input id="cashInDate" type="text" placeholder="DD/MM/YYYY" readonly />
+      <div style="height:10px"></div>
+      <label for="cashInNote">নোট/বিবরণ</label>
+      <textarea id="cashInNote" placeholder="সংক্ষিপ্ত নোট"></textarea>
+      <div style="height:14px"></div>
+      <div class="row">
+        <button id="saveCashInBtn" class="btn primary">যোগ করুন</button>
+        <button id="closeCashInModal" class="btn ghost">বাতিল</button>
+      </div>
+      <div id="cashInMsg" class="muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div id="cashOutModal" class="modal hidden">
+    <div class="modal-content card">
+      <div class="title">খরচ যোগ করুন</div>
+      <div style="height:10px"></div>
+      <label for="cashOutAmount">এমাউন্ট (৳)</label>
+      <input id="cashOutAmount" type="number" placeholder="0" />
+      <div style="height:10px"></div>
+      <label for="cashOutDate">তারিখ (dd/mm/yyyy)</label>
+      <input id="cashOutDate" type="text" placeholder="DD/MM/YYYY" readonly />
+      <div style="height:10px"></div>
+      <label for="cashOutNote">নোট/বিবরণ</label>
+      <textarea id="cashOutNote" placeholder="সংক্ষিপ্ত নোট"></textarea>
+      <div style="height:14px"></div>
+      <div class="row">
+        <button id="saveCashOutBtn" class="btn danger">যোগ করুন</button>
+        <button id="closeCashOutModal" class="btn ghost">বাতিল</button>
+      </div>
+      <div id="cashOutMsg" class="muted" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+</div>
+  <script type="module" src="script.js"></script>
+</body>
+</html>

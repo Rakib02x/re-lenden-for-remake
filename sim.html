@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সিম কার্ড একটিভ সিস্টেম: Admin</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #141a2f;
+            --muted: #a0accc;
+            --text: #e8ecff;
+            --accent: #4f7cff;
+            --danger: #ff647c;
+            --success: #2ecc71;
+            --warning: #ffb020;
+            --border: #2a3154;
+            --soft: #1b2240;
+            --radius: 12px;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 80px; }
+        .app { max-width: 900px; margin: 0 auto; padding: 16px 12px; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4); margin-bottom: 20px; }
+        
+        header { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+        .brand { font-weight: 800; font-size: 22px; color: var(--text); letter-spacing: -0.5px; }
+        .subtitle { font-size: 13px; color: var(--muted); margin-left: auto; border-left: 2px solid var(--accent); padding-left: 8px; }
+
+        /* Stats Grid */
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+        .stat { padding: 12px; border-radius: 10px; background: var(--soft); text-align: center; border: 1px solid var(--border); }
+        .stat .num { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+        .stat .label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+        .stat-active .num { color: var(--success); }
+        .stat-warning .num { color: var(--warning); }
+        .stat-danger .num { color: var(--danger); }
+
+        /* Buttons */
+        .full-btn { display: block; width: 100%; margin-top: 15px; padding: 14px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #6b97ff); border: none; color: var(--text); font-weight: 700; cursor: pointer; transition: 0.3s; }
+        .full-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(79, 124, 255, 0.4); }
+
+        /* Customer List */
+        .customer { display: flex; gap: 12px; align-items: center; padding: 15px; border-radius: 12px; background: var(--soft); border: 1px solid var(--border); margin-bottom: 10px; transition: 0.2s; }
+        .left { display: flex; gap: 12px; align-items: center; flex: 1; }
+        .meta .name { font-weight: 700; font-size: 15px; color: var(--text); }
+        .meta .sim { font-size: 12px; color: var(--muted); }
+
+        .progress-wrap { width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; position: relative; }
+        .progress-text { font-size: 11px; font-weight: 700; position: absolute; color: var(--text); }
+
+        /* Action Buttons */
+        .actions { display: flex; gap: 8px; }
+        .btn-icon { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: none; cursor: pointer; transition: 0.2s; background: rgba(255,255,255,0.05); }
+        .btn-renew { color: var(--success); }
+        .btn-edit { color: var(--warning); }
+        .btn-delete { color: var(--danger); }
+        .btn-icon:hover { background: rgba(255,255,255,0.1); transform: scale(1.1); }
+
+       
+       
+       
+               /* Stock & History Table */
+        .stocks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 columns for stocks */
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .stock-item {
+            padding: 15px;
+            border-radius: 10px;
+            background: var(--card);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stock-item > div:first-child {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .stock-item .note {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        /* **History Table Responsiveness Update** */
+        .history-table-container {
+            /* Makes the container scrollable on smaller screens */
+            width: 100%;
+            overflow-x: auto; 
+            margin-top: 15px;
+        }
+
+        table {
+            /* Ensure table fits inside container and is full width on desktop */
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            min-width: 600px; /* Prevents it from getting too narrow on mobile, enabling scroll */
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            white-space: nowrap; /* Prevents text from wrapping */
+        }
+
+        thead th {
+            background: var(--soft); /* Header background */
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        /* End History Table Update */
+
+
+        /* History Summary */
+        .history-summary {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--soft);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .history-summary div {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .history-summary strong {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+       
+       
+       
+       
+       
+        /* Stylish Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 70px; background: var(--card); display: flex; justify-content: space-around; align-items: center; border-top: 1px solid var(--border); box-shadow: 0 -5px 20px rgba(0,0,0,0.3); z-index: 1000; }
+        .tab { display: flex; flex-direction: column; align-items: center; color: var(--muted); text-decoration: none; font-size: 11px; flex: 1; cursor: pointer; transition: 0.3s; }
+        .tab .material-icons { font-size: 24px; margin-bottom: 4px; }
+        .tab.active { color: var(--accent); }
+        .tab.active .material-icons { transform: translateY(-5px); }
+
+        /* Modal */
+        .modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(2, 6, 23, 0.85); padding: 15px; z-index: 2000; backdrop-filter: blur(5px); }
+        .modal.hidden { display: none; }
+        .modal-card { width: 100%; max-width: 450px; border-radius: 16px; padding: 25px; background: var(--card); border: 1px solid var(--border); }
+        
+        .form-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .field { flex: 1; }
+        label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+        input, select { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--soft); color: var(--text); box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--accent); }
+
+        .btn { padding: 12px 20px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; }
+        .btn.primary { background: var(--accent); color: white; }
+        .btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+
+        .notify { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; padding: 12px 25px; border-radius: 10px; background: #000; color: #fff; z-index: 3000; display: none; border: 1px solid var(--accent); font-size: 14px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+
+        @media(max-width: 500px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <header>
+        <div class="brand">সিম কার্ড ম্যানেজমেন্ট</div>
+        <div class="subtitle">Admin Panel</div>
+    </header>
+
+    <div id="home-section" class="card-section">
+        <div class="card">
+            <h3 style="margin:0 0 10px 0; font-size: 16px;">সিম কার্ড সামারি</h3>
+            <div class="stats">
+                <div class="stat stat-active"><div class="num" id="count-active">0</div><div class="label">একটিভ</div></div>
+                <div class="stat stat-warning"><div class="num" id="count-warning">0</div><div class="label">মেয়াদ < 7 দিন</div></div>
+                <div class="stat stat-danger"><div class="num" id="count-danger">0</div><div class="label">মেয়াদ < 3 দিন</div></div>
+                <div class="stat"><div class="num" id="count-inactive" style="color:var(--muted)">0</div><div class="label">এক্সপায়ার</div></div>
+            </div>
+            <button class="full-btn" id="open-add">নতুন সিম একটিভ করুন</button>
+        </div>
+        
+        <div style="margin-bottom: 15px;">
+          <input type="text" id="search-home" placeholder="নাম লিখে সার্চ করুন..." style="padding: 15px; border-radius: 8px;">
+        </div>
+
+
+        <div class="list" id="customers">
+            </div>
+    </div>
+
+    <div id="stock-section" class="card-section" style="display: none;">
+        <div class="card">
+            <h3>📦 সিম স্টক ম্যানেজমেন্ট</h3>
+            <div id="stocks" style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;"></div>
+            
+            <h4 style="border-top: 1px solid var(--border); padding-top: 15px;">স্টক আপডেট করুন</h4>
+            <div class="form-row">
+                <div class="field">
+                    <select id="add-sim-type">
+                        <option>Yes SIM</option><option>Hotlink SIM</option><option>DiGi SIM</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <input type="number" id="add-qty" placeholder="পরিমাণ">
+                </div>
+            </div>
+            <button class="full-btn" id="add-stock" style="margin-top:0">স্টক যোগ করুন</button>
+        </div>
+    </div>
+
+    <div id="history-section" class="card-section" style="display: none;">
+        <div class="card">
+            <h3 style="margin:0 0 10px 0;">হিস্টোরি</h3>
+
+            <div class="form-row" style="margin-bottom: 0;">
+                <div class="field">
+                    <label>শুরুর তারিখ</label>
+                    <input type="date" id="from-date" />
+                </div>
+                <div class="field">
+                    <label>শেষের তারিখ</label>
+                    <input type="date" id="to-date" />
+                </div>
+            </div>
+            <div class="form-actions" style="margin-top: 10px;margin-bottom: 10px;">
+                <button class="btn ghost" id="clear-filter">ক্লিয়ার</button>
+                <button class="btn primary" id="filter-history">ফিল্টার</button>
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <input type="text" id="search-history" placeholder="নাম বা সিম (Yes, DiGi) লিখে সার্চ করুন..." style="padding: 15px; border-radius: 8px;">
+            </div>
+
+
+            <div class="history-table-container">
+                <table id="history-table">
+                    <thead>
+                        <tr>
+                            <th>কাস্টমার</th>
+                            <th>সিম কার্ড</th>
+                            <th>মূল্য (RM)</th>
+                            <th>স্ট্যাটাস</th>
+                            <th>একটিভ তারিখ</th>
+                            <th>মেয়াদ শেষ</th> <th>মেয়াদ</th>
+                            
+                            
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+            <div class="history-summary">
+                <h4 style="margin: 0 0 10px 0; color: var(--accent);">সংক্ষিপ্ত বিবরণী (Summary)</h4>
+                <div>মোট সেল: <strong id="summary-total-price">000</strong> RM</div>
+                <div>Yes SIM: <strong id="summary-yes-sim">0</strong> টি</div>
+                <div>Hotlink SIM: <strong id="summary-hotlink-sim">0</strong> টি</div>
+                <div>DiGi SIM: <strong id="summary-digi-sim">0</strong> টি</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="tab active" data-target="home-section">
+            <span class="material-icons">home</span>
+            <span>হোম</span>
+        </div>
+        <div class="tab" data-target="stock-section">
+            <span class="material-icons">inventory_2</span>
+            <span>স্টক</span>
+        </div>
+        <div class="tab" data-target="history-section">
+            <span class="material-icons">history</span>
+            <span>হিস্টোরি</span>
+        </div>
+    </nav>
+
+    <div class="modal hidden" id="modal">
+        <div class="modal-card">
+            <h3 id="modal-title" style="margin-top:0">নতুন সিম একটিভ</h3>
+            <input type="hidden" id="edit-id">
+            <div class="form-row">
+                <div class="field"><label>নাম</label><input id="cust-name" placeholder="কাস্টমারের নাম"></div>
+                <div class="field">
+                    <label>সিম ব্র্যান্ড</label>
+                    <select id="sim-type">
+                        <option>Yes SIM</option><option>Hotlink SIM</option><option>DiGi SIM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="field"><label>তারিখ</label><input type="date" id="active-date"></div>
+                <div class="field"><label>মেয়াদ (দিন)</label><input type="number" id="duration" value="30"></div>
+            </div>
+            <div class="form-row">
+                <div class="field"><label>দাম (RM)</label><input type="number" id="price" value="0"></div>
+            </div>
+            <div style="display:flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="btn ghost" id="cancel">বাতিল</button>
+                <button class="btn primary" id="save-cust">সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notify" id="notify"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, push, set, onValue, get, update, remove } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyB_84BFLI-5iMOTwDUepXKUmDQgK4csZFk",
+        authDomain: "lenden-d2bc9.firebaseapp.com",
+        databaseURL: "https://lenden-d2bc9-default-rtdb.firebaseio.com",
+        projectId: "lenden-d2bc9",
+        storageBucket: "lenden-d2bc9.firebasestorage.app",
+        messagingSenderId: "258159170143",
+        appId: "1:258159170143:web:97e3f7acaa6d2fdaa001ea"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const rootPath = 'Sim';
+
+    let allCustomers = []; // গ্লোবাল ভেরিয়েবল ডাটা স্টোর করার জন্য
+
+    // DOM Elements
+    const historyTableBody = document.querySelector('#history-table tbody');
+    const summaryTotalPrice = document.getElementById('summary-total-price');
+    const summaryYesSim = document.getElementById('summary-yes-sim');
+    const summaryHotlinkSim = document.getElementById('summary-hotlink-sim');
+    const summaryDigiSim = document.getElementById('summary-digi-sim');
+
+    // UI Helpers
+    const notify = (msg) => {
+        const el = document.getElementById('notify');
+        el.innerText = msg; el.style.display = 'block';
+        setTimeout(() => el.style.display = 'none', 3000);
+    };
+
+    const calcDays = (date) => {
+        if(!date) return 0;
+        const diff = new Date(date) - new Date();
+        return Math.ceil(diff / (1000 * 60 * 60 * 24));
+    };
+
+    // --- Home Search Logic ---
+    document.getElementById('search-home').oninput = (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = allCustomers.filter(item => 
+            item.name.toLowerCase().includes(term)
+        );
+        renderCustomers(filtered);
+    };
+
+    // --- History Search Logic ---
+    document.getElementById('search-history').oninput = (e) => {
+        const term = e.target.value.toLowerCase();
+        const filtered = allCustomers.filter(item => 
+            item.name.toLowerCase().includes(term) || 
+            item.sim.toLowerCase().includes(term)
+        );
+        renderHistory(filtered.reverse());
+    };
+
+    // --- Render Customers List ---
+    function renderCustomers(items) {
+        const listEl = document.getElementById('customers');
+        listEl.innerHTML = '';
+        let stats = { active: 0, warn: 0, dang: 0, exp: 0 };
+
+        items.sort((a, b) => calcDays(a.expiresAt) - calcDays(b.expiresAt));
+
+        items.forEach(item => {
+            const days = calcDays(item.expiresAt);
+            if (days > 0) stats.active++; else stats.exp++;
+            if (days <= 7 && days > 3) stats.warn++;
+            if (days <= 3 && days > 0) stats.dang++;
+
+            const color = days > 15 ? 'var(--success)' : (days > 7 ? 'var(--warning)' : 'var(--danger)');
+            const percent = Math.max(0, Math.min(100, (days / (item.duration || 30)) * 100));
+
+            const div = document.createElement('div');
+            div.className = 'customer';
+            div.innerHTML = `
+                <div class="left">
+                    <div class="progress-wrap">
+                        <svg width="55" height="55">
+                            <circle cx="27" cy="27" r="23" fill="none" stroke="#2a3154" stroke-width="4"/>
+                            <circle cx="27" cy="27" r="23" fill="none" stroke="${color}" stroke-width="4" 
+                                stroke-dasharray="144" stroke-dashoffset="${144 - (percent/100)*144}" 
+                                transform="rotate(-90 27 27)" stroke-linecap="round"/>
+                        </svg>
+                        <div class="progress-text">${Math.max(0, days)}d</div>
+                    </div>
+                    <div class="meta">
+                        <div class="name">${item.name}</div>
+                        <div class="sim">${item.sim} • ${days > 0 ? 'Active' : 'Expired'}</div>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button class="btn-icon btn-renew" data-id="${item._key}"><span class="material-icons">autorenew</span></button>
+                    <button class="btn-icon btn-edit" data-id="${item._key}"><span class="material-icons">edit</span></button>
+                    <button class="btn-icon btn-delete" data-id="${item._key}"><span class="material-icons">delete</span></button>
+                </div>
+            `;
+            listEl.appendChild(div);
+        });
+
+        // স্ট্যাটাস আপডেট শুধু তখনই হবে যখন সার্চ ফিল্ড খালি থাকবে (যাতে মেইন সামারি ঠিক থাকে)
+        if(!document.getElementById('search-home').value) {
+            document.getElementById('count-active').innerText = stats.active;
+            document.getElementById('count-warning').innerText = stats.warn;
+            document.getElementById('count-danger').innerText = stats.dang;
+            document.getElementById('count-inactive').innerText = stats.exp;
+        }
+
+        initActions(items);
+    }
+
+    function initActions(items) {
+        document.querySelectorAll('.btn-renew').forEach(btn => {
+            btn.onclick = async () => {
+                const item = items.find(i => i._key === btn.dataset.id);
+                if(confirm(`${item.name} এর ${item.sim} রিনিউ করতে চান?`)) {
+                    const sSnap = await get(ref(db, `${rootPath}/Stock/${item.sim}`));
+                    const currentStock = sSnap.val() || 0;
+                    if(currentStock <= 0) return notify(`স্টক নেই! ${item.sim} যোগ করুন।`);
+
+                    const today = new Date().toISOString().slice(0, 10);
+                    const expiry = new Date();
+                    expiry.setDate(expiry.getDate() + 30);
+
+                    await update(ref(db, `${rootPath}/Customers/${item._key}`), {
+                        activeDate: today,
+                        expiresAt: expiry.toISOString(),
+                        duration: 30
+                    });
+                    await set(ref(db, `${rootPath}/Stock/${item.sim}`), currentStock - 1);
+                    notify("সফলভাবে রিনিউ হয়েছে!");
+                }
+            };
+        });
+
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.onclick = () => {
+                const item = items.find(i => i._key === btn.dataset.id);
+                document.getElementById('edit-id').value = item._key;
+                document.getElementById('cust-name').value = item.name;
+                document.getElementById('sim-type').value = item.sim;
+                document.getElementById('active-date').value = item.activeDate;
+                document.getElementById('duration').value = item.duration;
+                document.getElementById('price').value = item.price;
+                document.getElementById('modal-title').innerText = "তথ্য পরিবর্তন করুন";
+                document.getElementById('modal').classList.remove('hidden');
+            };
+        });
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.onclick = async () => {
+                if(confirm("আপনি কি নিশ্চিত যে এই কাস্টমারটি ডিলিট করবেন?")) {
+                    await remove(ref(db, `${rootPath}/Customers/${btn.dataset.id}`));
+                    notify("ডিলিট করা হয়েছে");
+                }
+            };
+        });
+    }
+
+    // --- Save Logic ---
+    document.getElementById('save-cust').onclick = async () => {
+        const id = document.getElementById('edit-id').value;
+        const sim = document.getElementById('sim-type').value;
+        const date = document.getElementById('active-date').value || new Date().toISOString().slice(0, 10);
+        const dur = Number(document.getElementById('duration').value);
+        const price = Number(document.getElementById('price').value) || 0;
+        const exp = new Date(date);
+        exp.setDate(exp.getDate() + dur);
+
+        const data = {
+            name: document.getElementById('cust-name').value,
+            sim: sim,
+            activeDate: date,
+            duration: dur,
+            expiresAt: exp.toISOString(),
+            price: price,
+            createdAt: new Date().toISOString()
+        };
+
+        if(!data.name) return notify("কাস্টমারের নাম দিন!");
+
+        if(id) {
+            await update(ref(db, `${rootPath}/Customers/${id}`), data);
+            notify("আপডেট সফল হয়েছে");
+        } else {
+            const sSnap = await get(ref(db, `${rootPath}/Stock/${sim}`));
+            const stock = sSnap.val() || 0;
+            if(stock <= 0) return notify("স্টক নেই!");
+            
+            await push(ref(db, `${rootPath}/Customers`), data);
+            await set(ref(db, `${rootPath}/Stock/${sim}`), stock - 1);
+            notify("নতুন সিম একটিভ হয়েছে");
+        }
+        document.getElementById('modal').classList.add('hidden');
+    };
+
+    // --- History Render ---
+    function renderHistory(rows) {
+        historyTableBody.innerHTML = '';
+        let totalPrice = 0;
+        let simCounts = { 'Yes SIM': 0, 'Hotlink SIM': 0, 'DiGi SIM': 0 };
+
+        rows.forEach(r => {
+            const tr = document.createElement('tr');
+            const daysRemain = calcDays(r.expiresAt);
+            const status = daysRemain > 0 ? 'Active' : 'Expired';
+            const expDate = r.expiresAt ? r.expiresAt.slice(0, 10) : 'N/A';
+
+            tr.innerHTML = `
+                <td>${r.name}</td>
+                <td>${r.sim}</td>
+                <td>RM ${Number(r.price).toFixed(2)}</td>
+                <td><span style="color:${daysRemain > 0 ? 'var(--success)' : 'var(--danger)'}">${status}</span></td>
+                <td>${r.activeDate}</td>
+                <td>${expDate}</td>
+                <td>${r.duration} দিন</td>
+            `;
+            historyTableBody.appendChild(tr);
+
+            totalPrice += Number(r.price) || 0;
+            if (r.sim in simCounts) simCounts[r.sim]++;
+        });
+
+        summaryTotalPrice.innerText = totalPrice.toFixed(2);
+        summaryYesSim.innerText = simCounts['Yes SIM'];
+        summaryHotlinkSim.innerText = simCounts['Hotlink SIM'];
+        summaryDigiSim.innerText = simCounts['DiGi SIM'];
+    }
+
+    // Filter History (Date Filter)
+    document.getElementById('filter-history').onclick = async () => {
+        const from = document.getElementById('from-date').value;
+        const to = document.getElementById('to-date').value;
+        if(!from || !to) return notify("উভয় তারিখ সিলেক্ট করুন");
+
+        const dFrom = new Date(from);
+        const dTo = new Date(to);
+        dTo.setHours(23, 59, 59);
+
+        const filtered = allCustomers.filter(item => {
+            const activeDate = new Date(item.activeDate);
+            return activeDate >= dFrom && activeDate <= dTo;
+        });
+
+        renderHistory(filtered.reverse());
+    };
+
+    document.getElementById('clear-filter').onclick = () => {
+        document.getElementById('from-date').value = '';
+        document.getElementById('to-date').value = '';
+        renderHistory([...allCustomers].reverse());
+    };
+
+    // --- Stock Logic ---
+    onValue(ref(db, `${rootPath}/Stock`), (snap) => {
+        const stocks = snap.val() || {};
+        const container = document.getElementById('stocks');
+        container.innerHTML = '';
+        ['Yes SIM', 'Hotlink SIM', 'DiGi SIM'].forEach(type => {
+            container.innerHTML += `
+                <div class="stat">
+                    <div class="num" style="font-size:16px">${stocks[type] || 0}</div>
+                    <div class="label">${type}</div>
+                </div>`;
+        });
+    });
+
+    document.getElementById('add-stock').onclick = async () => {
+        const type = document.getElementById('add-sim-type').value;
+        const qty = Number(document.getElementById('add-qty').value) || 0;
+        if(qty <= 0) return notify("সঠিক পরিমাণ দিন");
+        const snap = await get(ref(db, `${rootPath}/Stock/${type}`));
+        await set(ref(db, `${rootPath}/Stock/${type}`), (snap.val() || 0) + qty);
+        document.getElementById('add-qty').value = "";
+        notify("স্টক আপডেট হয়েছে");
+    };
+
+    // --- Navigation ---
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.onclick = (e) => {
+            const target = e.currentTarget.dataset.target;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            document.querySelectorAll('.card-section').forEach(s => s.style.display = 'none');
+            document.getElementById(target).style.display = 'block';
+        };
+    });
+
+    document.getElementById('open-add').onclick = () => {
+        document.getElementById('edit-id').value = "";
+        document.getElementById('modal-title').innerText = "নতুন সিম একটিভ";
+        document.getElementById('cust-name').value = "";
+        document.getElementById('active-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('modal').classList.remove('hidden');
+    };
+    document.getElementById('cancel').onclick = () => document.getElementById('modal').classList.add('hidden');
+
+    // --- Listeners ---
+    onValue(ref(db, `${rootPath}/Customers`), (snap) => {
+        const data = [];
+        snap.forEach(ch => { data.push({ ...ch.val(), _key: ch.key }); });
+        allCustomers = data; // ডাটা গ্লোবাল ভেরিয়েবলে সেভ রাখা হলো সার্চের জন্য
+        
+        // সার্চ ইনপুট চেক করে রেন্ডার করা
+        const homeSearch = document.getElementById('search-home').value.toLowerCase();
+        const historySearch = document.getElementById('search-history').value.toLowerCase();
+
+        if(!homeSearch) renderCustomers(data);
+        if(!historySearch) renderHistory([...data].reverse());
+    });
+
+</script>
+
+
+
+</body>
+</html>
